@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+
+{% block title %}{{ page_title }} — NavPredict{% endblock %}
+
+{% block content %}
+<section class="py-5">
+    <div class="container py-5">
+        <div class="row justify-content-center">
+            <div class="col-lg-7 text-center">
+                <div class="card border-0 shadow-sm p-4 p-md-5">
+                    <div class="np-icon-box bg-primary-subtle text-primary mx-auto mb-3" style="width: 64px; height: 64px; font-size: 1.75rem;">
+                        <i class="bi bi-tools"></i>
+                    </div>
+                    <span class="badge bg-info-subtle text-info-emphasis mx-auto mb-3 px-3 py-2">
+                        Scheduled for {{ target_phase }}
+                    </span>
+                    <h2 class="fw-bold font-heading mb-3">{{ page_title }} — Coming Soon</h2>
+                    <p class="text-muted mb-4">{{ description }}</p>
+                    <div class="d-flex justify-content-center gap-2">
+                        <a href="{{ url_for('main.index') }}" class="btn btn-primary px-4">
+                            <i class="bi bi-arrow-left me-1"></i>Back to Home
+                        </a>
+                        <a href="{{ url_for('main.about') }}" class="btn btn-outline-secondary px-4">
+                            View Project Roadmap
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

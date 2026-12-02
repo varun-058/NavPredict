@@ -1,0 +1,232 @@
+/* ==========================================================================
+   NavPredict — Custom Stylesheet (Phase 1 Foundation)
+   Theme: Smart Transportation & Traffic Intelligence (Dark Navy + Blue)
+   ========================================================================== */
+
+:root {
+    --np-navy-900: #0b132b;
+    --np-navy-800: #1c2541;
+    --np-blue-600: #2563eb;
+    --np-blue-500: #3b82f6;
+    --np-bg-light: #f8fafc;
+    --np-text-main: #0f172a;
+    --np-text-muted: #64748b;
+}
+
+body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background-color: var(--np-bg-light);
+    color: var(--np-text-main);
+}
+
+.font-heading {
+    font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+    letter-spacing: -0.02em;
+}
+
+/* Navbar */
+.np-navbar {
+    background-color: var(--np-navy-900);
+    border-bottom: 1px solid rgba(148, 163, 184, 0.15);
+    padding-top: 0.75rem;
+    padding-bottom: 0.75rem;
+}
+
+.np-brand-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
+    background: linear-gradient(135deg, var(--np-blue-600), #0ea5e9);
+    color: #ffffff;
+    font-size: 1.05rem;
+}
+
+.np-brand-text {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-weight: 700;
+    font-size: 1.25rem;
+    letter-spacing: -0.02em;
+}
+
+.np-navbar .nav-link {
+    color: #cbd5e1;
+    font-weight: 500;
+    font-size: 0.94rem;
+    padding: 0.5rem 0.85rem;
+    border-radius: 8px;
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.np-navbar .nav-link:hover,
+.np-navbar .nav-link.active {
+    color: #ffffff;
+    background-color: rgba(59, 130, 246, 0.18);
+}
+
+/* Hero & Page Headers */
+.np-hero,
+.np-page-header {
+    background: radial-gradient(circle at top right, rgba(37, 99, 235, 0.28), transparent 45%),
+                linear-gradient(135deg, var(--np-navy-900) 0%, var(--np-navy-800) 100%);
+}
+
+.np-phase-badge {
+    background-color: rgba(56, 189, 248, 0.15);
+    color: #7dd3fc;
+    border: 1px solid rgba(56, 189, 248, 0.3);
+    font-weight: 600;
+    padding: 0.45rem 0.85rem;
+    border-radius: 999px;
+}
+
+.np-search-card {
+    border-radius: 16px;
+    background-color: #ffffff;
+}
+
+.np-input {
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    font-size: 0.96rem;
+}
+
+.np-input:focus {
+    border-color: var(--np-blue-500);
+    box-shadow: 0 0 0 0.2rem rgba(59, 130, 246, 0.15);
+}
+
+.np-cta-btn {
+    border-radius: 10px;
+    background-color: var(--np-blue-600);
+    border-color: var(--np-blue-600);
+    transition: transform 0.15s ease, background-color 0.2s ease;
+}
+
+.np-cta-btn:hover {
+    background-color: #1d4ed8;
+    border-color: #1d4ed8;
+    transform: translateY(-1px);
+}
+
+/* Hero Visual Panel */
+.np-hero-visual {
+    background-color: rgba(15, 23, 42, 0.78);
+    border: 1px solid rgba(148, 163, 184, 0.2);
+}
+
+/* Feature Cards */
+.np-feature-card {
+    border-radius: 14px;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.np-feature-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 24px rgba(15, 23, 42, 0.08) !important;
+}
+
+.np-icon-box {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.35rem;
+}
+
+/* Steps Section */
+.np-steps-section {
+    background-color: #eef2f7;
+}
+
+.np-step-card {
+    border-radius: 14px;
+}
+
+.np-step-number {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background-color: var(--np-blue-600);
+    color: #ffffff;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-weight: 700;
+    font-size: 1.1rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Footer */
+.np-footer {
+    background-color: var(--np-navy-900);
+    border-top: 1px solid rgba(148, 163, 184, 0.15);
+}
+
+.np-footer-link {
+    color: #94a3b8;
+    text-decoration: none;
+    transition: color 0.15s ease;
+}
+
+.np-footer-link:hover {
+    color: #ffffff;
+}
+
+/* ==========================================================================
+   Phase 2: Traffic Analysis Map & Route Cards
+   ========================================================================== */
+
+.np-leaflet-map {
+    width: 100%;
+    height: 620px;
+    min-height: 420px;
+    background-color: #e2e8f0;
+    z-index: 1;
+}
+
+@media (max-width: 991.98px) {
+    .np-leaflet-map {
+        height: 400px;
+        min-height: 320px;
+    }
+}
+
+.np-route-card {
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    transition: box-shadow 0.2s ease, background-color 0.2s ease;
+}
+
+.np-route-card:hover {
+    box-shadow: 0 6px 16px rgba(15, 23, 42, 0.08);
+}
+
+.np-route-card-active {
+    background-color: #eff6ff;
+    border-color: #93c5fd;
+}
+
+.np-legend-line {
+    display: inline-block;
+    width: 18px;
+    height: 4px;
+    border-radius: 2px;
+    vertical-align: middle;
+    margin-right: 4px;
+}
+
+.np-steps-list {
+    max-height: 280px;
+    overflow-y: auto;
+}
+
+.np-page-header .form-check-input {
+    cursor: pointer;
+}
+
+

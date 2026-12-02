@@ -1,0 +1,130 @@
+{% extends "base.html" %}
+
+{% block title %}About NavPredict — Project Overview & Methodology{% endblock %}
+
+{% block content %}
+<section class="np-page-header text-light py-5">
+    <div class="container">
+        <span class="badge np-phase-badge mb-2">Academic Project Documentation</span>
+        <h1 class="fw-bold font-heading mb-2">About NavPredict</h1>
+        <p class="text-light-emphasis mb-0" style="max-width: 700px;">
+            Live Traffic Monitoring and Predictive Route Recommendation System designed as an explainable, local-first Python Flask application.
+        </p>
+    </div>
+</section>
+
+<section class="py-5">
+    <div class="container">
+        <div class="row g-4">
+            <!-- Introduction & Problem Statement -->
+            <div class="col-lg-6">
+                <div class="card border-0 shadow-sm h-100 p-4">
+                    <h4 class="fw-bold font-heading mb-3">
+                        <i class="bi bi-journal-text text-primary me-2"></i>Project Introduction
+                    </h4>
+                    <p class="text-muted">
+                        <strong>NavPredict</strong> is an academic software engineering and data analytics project focused on helping commuters understand traffic conditions before they begin their journey.
+                    </p>
+                    <p class="text-muted mb-0">
+                        Instead of acting as a simple shortest-path finder, NavPredict emphasizes transparent traffic monitoring, alternative route comparison, and predictive congestion awareness.
+                    </p>
+                </div>
+            </div>
+
+            <div class="col-lg-6">
+                <div class="card border-0 shadow-sm h-100 p-4">
+                    <h4 class="fw-bold font-heading mb-3">
+                        <i class="bi bi-exclamation-octagon text-danger me-2"></i>Problem Statement
+                    </h4>
+                    <p class="text-muted">
+                        Conventional navigation tools often recommend routes based solely on static distance or instantaneous travel time, without explaining why a route is risky or how traffic may evolve mid-journey.
+                    </p>
+                    <p class="text-muted mb-0">
+                        Commuters need a clear, explainable view of congested road sections, expected delays, and alternative departure windows.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Proposed Solution & Objectives -->
+            <div class="col-lg-6">
+                <div class="card border-0 shadow-sm h-100 p-4">
+                    <h4 class="fw-bold font-heading mb-3">
+                        <i class="bi bi-lightbulb text-warning me-2"></i>Proposed Solution
+                    </h4>
+                    <p class="text-muted mb-0">
+                        NavPredict combines open-source routing (OSRM), live traffic feeds (TomTom Traffic API), SQLite historical observation logging, and Scikit-learn regression modeling to evaluate multiple route alternatives, compute a transparent 0–100 Traffic Risk Score, and perform Time-Shifted Corridor Checking.
+                    </p>
+                </div>
+            </div>
+
+            <div class="col-lg-6">
+                <div class="card border-0 shadow-sm h-100 p-4">
+                    <h4 class="fw-bold font-heading mb-3">
+                        <i class="bi bi-bullseye text-success me-2"></i>Project Objectives
+                    </h4>
+                    <ul class="text-muted mb-0 ps-3">
+                        <li class="mb-1">Retrieve and visualize live traffic speeds and congestion levels on an interactive map.</li>
+                        <li class="mb-1">Compare alternative routes using distance, travel time, delay, and congestion metrics.</li>
+                        <li class="mb-1">Estimate section-by-section arrival traffic via Time-Shifted Corridor Checking.</li>
+                        <li class="mb-1">Train a beginner-friendly Random Forest Regressor on locally collected SQLite observations.</li>
+                        <li>Recommend the best route and departure window with honest uncertainty reporting.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Technology Stack -->
+            <div class="col-12">
+                <div class="card border-0 shadow-sm p-4">
+                    <h4 class="fw-bold font-heading mb-4">
+                        <i class="bi bi-layers text-primary me-2"></i>Technology Stack
+                    </h4>
+                    <div class="row g-3">
+                        <div class="col-sm-6 col-lg-3">
+                            <div class="p-3 rounded-3 bg-light h-100">
+                                <h6 class="fw-bold mb-2">Backend & Database</h6>
+                                <ul class="list-unstyled small text-muted mb-0">
+                                    <li>Python 3</li>
+                                    <li>Flask (App Factory)</li>
+                                    <li>Flask-SQLAlchemy</li>
+                                    <li>SQLite (Local Storage)</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="col-sm-6 col-lg-3">
+                            <div class="p-3 rounded-3 bg-light h-100">
+                                <h6 class="fw-bold mb-2">Frontend & UI</h6>
+                                <ul class="list-unstyled small text-muted mb-0">
+                                    <li>HTML5 & CSS3</li>
+                                    <li>JavaScript (ES6)</li>
+                                    <li>Bootstrap 5</li>
+                                    <li>Jinja2 Templates</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="col-sm-6 col-lg-3">
+                            <div class="p-3 rounded-3 bg-light h-100">
+                                <h6 class="fw-bold mb-2">Mapping & APIs (Upcoming)</h6>
+                                <ul class="list-unstyled small text-muted mb-0">
+                                    <li>Leaflet.js & OpenStreetMap</li>
+                                    <li>OSRM Routing API</li>
+                                    <li>TomTom Traffic API</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="col-sm-6 col-lg-3">
+                            <div class="p-3 rounded-3 bg-light h-100">
+                                <h6 class="fw-bold mb-2">Analytics & ML (Upcoming)</h6>
+                                <ul class="list-unstyled small text-muted mb-0">
+                                    <li>Pandas & NumPy</li>
+                                    <li>Scikit-learn (Random Forest)</li>
+                                    <li>Chart.js Visualizations</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,245 @@
+{% extends "base.html" %}
+
+{% block title %}NavPredict — Predict Your Route. Avoid Traffic. Travel Smarter.{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="np-hero text-light py-5">
+    <div class="container py-lg-4">
+        <div class="row align-items-center gy-5">
+            <div class="col-lg-7">
+                <span class="badge np-phase-badge mb-3">
+                    <i class="bi bi-activity me-1"></i> Smart Traffic Intelligence Platform
+                </span>
+                <h1 class="display-5 fw-bold font-heading mb-3">
+                    Predict Your Route. Avoid Traffic. Travel Smarter.
+                </h1>
+                <p class="lead text-light-emphasis mb-4">
+                    Analyze traffic conditions, compare alternative routes, and discover smarter ways to reach your destination.
+                </p>
+
+                <!-- Route Search Card (Phase 1 Frontend Placeholder) -->
+                <div class="card np-search-card border-0 shadow-lg p-3 p-md-4">
+                    <form id="phase1RouteForm" novalidate>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label for="sourceInput" class="form-label text-dark fw-semibold small mb-1">
+                                    <i class="bi bi-geo-alt-fill text-primary me-1"></i>Starting Location
+                                </label>
+                                <input type="text" class="form-control form-control-lg np-input" id="sourceInput"
+                                       placeholder="e.g., Central Railway Station" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="destinationInput" class="form-label text-dark fw-semibold small mb-1">
+                                    <i class="bi bi-flag-fill text-danger me-1"></i>Destination
+                                </label>
+                                <input type="text" class="form-control form-control-lg np-input" id="destinationInput"
+                                       placeholder="e.g., City Tech Park" required>
+                            </div>
+                            <div class="col-12 d-grid d-sm-flex align-items-center justify-content-between gap-3 pt-1">
+                                <button type="submit" class="btn btn-primary btn-lg px-4 fw-semibold np-cta-btn">
+                                    <i class="bi bi-compass me-2"></i>Analyze Route
+                                </button>
+                                <span class="text-muted small">
+                                    <i class="bi bi-map me-1"></i>Opens interactive Leaflet map &amp; OSRM route comparison
+                                </span>
+                            </div>
+                        </div>
+                    </form>
+
+                    <!-- Dynamic Phase 1 Notice Box -->
+                    <div id="routeFormFeedback" class="alert alert-info mt-3 mb-0 d-none" role="alert">
+                        <div class="d-flex align-items-start gap-2">
+                            <i class="bi bi-cone-striped fs-5 mt-1"></i>
+                            <div>
+                                <strong class="d-block">Phase 1 Foundation Active</strong>
+                                <span id="routeFeedbackText" class="small"></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Map-Themed Visual Panel -->
+            <div class="col-lg-5">
+                <div class="np-hero-visual p-4 rounded-4 shadow-lg">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <span class="small text-info fw-semibold">
+                            <i class="bi bi-broadcast me-1"></i>Corridor Preview Concept
+                        </span>
+                        <span class="badge bg-dark border border-secondary text-light">Localhost Ready</span>
+                    </div>
+
+                    <!-- Clean SVG Route Network Illustration -->
+                    <svg viewBox="0 0 360 220" class="w-100 h-auto np-map-svg" role="img"
+                         aria-label="Illustration of alternative routes with traffic status colors">
+                        <defs>
+                            <pattern id="gridPattern" width="24" height="24" patternUnits="userSpaceOnUse">
+                                <path d="M 24 0 L 0 0 0 24" fill="none" stroke="rgba(148,163,184,0.14)" stroke-width="1"/>
+                            </pattern>
+                        </defs>
+                        <rect width="360" height="220" rx="12" fill="#0f172a"/>
+                        <rect width="360" height="220" rx="12" fill="url(#gridPattern)"/>
+
+                        <!-- Route B (Congested / Orange-Red) -->
+                        <path d="M 48 170 Q 130 190 200 135 T 312 52" fill="none"
+                              stroke="#f97316" stroke-width="4" stroke-dasharray="7 5" opacity="0.8"/>
+
+                        <!-- Route A (Recommended / Green) -->
+                        <path d="M 48 170 Q 95 75 190 78 T 312 52" fill="none"
+                              stroke="#22c55e" stroke-width="5" stroke-linecap="round"/>
+
+                        <!-- Route C (Moderate / Yellow) -->
+                        <path d="M 48 170 Q 180 120 245 155 T 312 52" fill="none"
+                              stroke="#eab308" stroke-width="3.5" stroke-dasharray="4 4" opacity="0.75"/>
+
+                        <!-- Start & End Markers -->
+                        <circle cx="48" cy="170" r="9" fill="#3b82f6" stroke="#ffffff" stroke-width="3"/>
+                        <circle cx="312" cy="52" r="9" fill="#ef4444" stroke="#ffffff" stroke-width="3"/>
+
+                        <!-- Labels -->
+                        <text x="24" y="198" fill="#cbd5e1" font-size="11" font-family="Inter, sans-serif">Origin</text>
+                        <text x="282" y="34" fill="#cbd5e1" font-size="11" font-family="Inter, sans-serif">Destination</text>
+                    </svg>
+
+                    <div class="d-flex justify-content-between align-items-center mt-3 pt-2 border-top border-secondary-subtle small">
+                        <span class="text-success"><i class="bi bi-circle-fill me-1"></i>Free-flow</span>
+                        <span class="text-warning"><i class="bi bi-circle-fill me-1"></i>Moderate</span>
+                        <span style="color: #fb923c;"><i class="bi bi-circle-fill me-1"></i>Heavy</span>
+                        <span class="text-danger"><i class="bi bi-circle-fill me-1"></i>Severe</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Features Section -->
+<section class="py-5">
+    <div class="container py-lg-3">
+        <div class="text-center mb-5">
+            <span class="text-primary fw-semibold text-uppercase small tracking-wide">Core Capabilities</span>
+            <h2 class="fw-bold font-heading mt-1">Built for Smarter Commute Decisions</h2>
+            <p class="text-muted mx-auto" style="max-width: 620px;">
+                NavPredict combines real-time traffic awareness with predictive analytics so commuters can evaluate congestion before they depart.
+            </p>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-md-6 col-lg-4">
+                <div class="card np-feature-card h-100 border-0 shadow-sm p-4">
+                    <div class="np-icon-box bg-primary-subtle text-primary mb-3">
+                        <i class="bi bi-broadcast-pin"></i>
+                    </div>
+                    <h5 class="fw-bold font-heading">Live Traffic Monitoring</h5>
+                    <p class="text-muted small mb-0">
+                        Retrieve live road speed, delay metrics, and incident alerts along your corridor with clear color-coded congestion indicators.
+                    </p>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-lg-4">
+                <div class="card np-feature-card h-100 border-0 shadow-sm p-4">
+                    <div class="np-icon-box bg-info-subtle text-info-emphasis mb-3">
+                        <i class="bi bi-cpu"></i>
+                    </div>
+                    <h5 class="fw-bold font-heading">Predictive Route Analysis</h5>
+                    <p class="text-muted small mb-0">
+                        Estimate future travel time and potential slowdowns using historical traffic patterns and Scikit-learn regression models.
+                    </p>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-lg-4">
+                <div class="card np-feature-card h-100 border-0 shadow-sm p-4">
+                    <div class="np-icon-box bg-success-subtle text-success mb-3">
+                        <i class="bi bi-signpost-2"></i>
+                    </div>
+                    <h5 class="fw-bold font-heading">Smart Route Comparison</h5>
+                    <p class="text-muted small mb-0">
+                        Compare alternative paths side-by-side to choose the Fastest, Least Congested, or Balanced route for your trip.
+                    </p>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-lg-4">
+                <div class="card np-feature-card h-100 border-0 shadow-sm p-4">
+                    <div class="np-icon-box bg-warning-subtle text-warning-emphasis mb-3">
+                        <i class="bi bi-shield-exclamation"></i>
+                    </div>
+                    <h5 class="fw-bold font-heading">Traffic Risk Score</h5>
+                    <p class="text-muted small mb-0">
+                        Evaluate every route with a transparent 0–100 risk score based on speed drops, delays, congested segments, and incidents.
+                    </p>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-lg-4">
+                <div class="card np-feature-card h-100 border-0 shadow-sm p-4">
+                    <div class="np-icon-box bg-primary-subtle text-primary mb-3">
+                        <i class="bi bi-clock"></i>
+                    </div>
+                    <h5 class="fw-bold font-heading">Departure Time Analysis</h5>
+                    <p class="text-muted small mb-0">
+                        Compare leaving now versus +15, +30, or +45 minutes later to identify the smoothest departure window.
+                    </p>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-lg-4">
+                <div class="card np-feature-card h-100 border-0 shadow-sm p-4">
+                    <div class="np-icon-box bg-danger-subtle text-danger mb-3">
+                        <i class="bi bi-exclamation-triangle"></i>
+                    </div>
+                    <h5 class="fw-bold font-heading">Congestion Detection</h5>
+                    <p class="text-muted small mb-0">
+                        Pinpoint bottleneck road sections and track time-shifted corridor health across each segment of your journey.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- How NavPredict Works Section -->
+<section class="np-steps-section py-5">
+    <div class="container py-lg-3">
+        <div class="text-center mb-5">
+            <span class="text-primary fw-semibold text-uppercase small">Workflow</span>
+            <h2 class="fw-bold font-heading mt-1">How NavPredict Works</h2>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="card border-0 shadow-sm h-100 p-4 text-center np-step-card">
+                    <div class="np-step-number mx-auto mb-3">1</div>
+                    <h5 class="fw-bold font-heading">Enter Your Route</h5>
+                    <p class="text-muted small mb-0">
+                        Enter your starting location and destination to prepare corridor mapping and alternative paths.
+                    </p>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="card border-0 shadow-sm h-100 p-4 text-center np-step-card">
+                    <div class="np-step-number mx-auto mb-3">2</div>
+                    <h5 class="fw-bold font-heading">Analyze Traffic Conditions</h5>
+                    <p class="text-muted small mb-0">
+                        Inspect live road speeds, congestion hotspots, and time-shifted arrival conditions across road sections.
+                    </p>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="card border-0 shadow-sm h-100 p-4 text-center np-step-card">
+                    <div class="np-step-number mx-auto mb-3">3</div>
+                    <h5 class="fw-bold font-heading">Smarter Recommendation</h5>
+                    <p class="text-muted small mb-0">
+                        Review the Traffic Risk Score and select the fastest, least congested, or most balanced route.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

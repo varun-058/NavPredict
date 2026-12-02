@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+
+{% block title %}404 Page Not Found — NavPredict{% endblock %}
+
+{% block content %}
+<section class="py-5">
+    <div class="container py-5 text-center">
+        <div class="row justify-content-center">
+            <div class="col-md-6">
+                <h1 class="display-1 fw-bold text-primary font-heading">404</h1>
+                <h3 class="fw-bold font-heading mb-3">Route Not Found</h3>
+                <p class="text-muted mb-4">
+                    The page you requested does not exist or has been moved. Let's get you back on track.
+                </p>
+                <a href="{{ url_for('main.index') }}" class="btn btn-primary px-4">
+                    <i class="bi bi-house-door me-1"></i>Return Home
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

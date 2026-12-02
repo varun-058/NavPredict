@@ -1,0 +1,238 @@
+{% extends "base.html" %}
+
+{% block title %}Live Traffic Analysis &amp; Route Map — NavPredict{% endblock %}
+
+{% block extra_css %}
+<!-- Leaflet CSS -->
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+      integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+{% endblock %}
+
+{% block content %}
+<!-- TOP BAR: Traffic Status & Refresh Controls -->
+<section class="np-page-header text-light py-3">
+    <div class="container-fluid px-lg-4 d-flex flex-wrap align-items-center justify-content-between gap-3">
+        <div>
+            <h1 class="h4 fw-bold font-heading mb-0">
+                <i class="bi bi-broadcast text-info me-2"></i>Live Traffic Monitoring &amp; Route Analysis
+            </h1>
+            <p class="small text-light-emphasis mb-0">
+                OSRM route calculation paired with live TomTom Traffic Flow &amp; Incident analysis.
+            </p>
+        </div>
+
+        <div class="d-flex flex-wrap align-items-center gap-2">
+            <span id="topTrafficStatusBadge" class="badge bg-secondary px-3 py-2">
+                Traffic: Waiting for route
+            </span>
+            <span id="lastUpdatedBadge" class="small text-light-emphasis">
+                Last updated: --
+            </span>
+            <div class="form-check form-switch text-light mb-0 ms-1">
+                <input class="form-check-input" type="checkbox" role="switch" id="toggleTrafficLayer" checked>
+                <label class="form-check-label small" for="toggleTrafficLayer">Live Traffic</label>
+            </div>
+            <div class="form-check form-switch text-light mb-0">
+                <input class="form-check-input" type="checkbox" role="switch" id="togglePredictedLayer">
+                <label class="form-check-label small" for="togglePredictedLayer">Predicted Traffic</label>
+            </div>
+            <div class="form-check form-switch text-light mb-0">
+                <input class="form-check-input" type="checkbox" role="switch" id="toggleIncidentsLayer" checked>
+                <label class="form-check-label small" for="toggleIncidentsLayer">Incidents</label>
+            </div>
+            <div class="form-check form-switch text-light mb-0">
+                <input class="form-check-input" type="checkbox" role="switch" id="autoRefreshToggle">
+                <label class="form-check-label small" for="autoRefreshToggle">Auto (60s)</label>
+            </div>
+            <button type="button" id="refreshTrafficBtn" class="btn btn-sm btn-info fw-semibold" disabled>
+                <span id="refreshSpinner" class="spinner-border spinner-border-sm me-1 d-none" role="status" aria-hidden="true"></span>
+                <i id="refreshIcon" class="bi bi-arrow-clockwise me-1"></i>Refresh Traffic
+            </button>
+        </div>
+    </div>
+</section>
+
+<section class="py-3 py-lg-4">
+    <div class="container-fluid px-lg-4">
+        <!-- Live Traffic API Warning / Notice Banner -->
+        <div id="trafficApiNotice" class="alert alert-warning small d-none mb-3" role="alert">
+            <i class="bi bi-exclamation-triangle-fill me-1"></i>
+            <span id="trafficApiNoticeText"></span>
+        </div>
+
+        <div class="row g-4">
+            <!-- LEFT PANEL: Search, Route Comparison, Traffic Summary, Incidents -->
+            <div class="col-lg-4 order-2 order-lg-1">
+                <!-- Route Search Form -->
+                <div class="card border-0 shadow-sm p-3 mb-3">
+                    <h6 class="fw-bold font-heading mb-3">
+                        <i class="bi bi-search text-primary me-1"></i>Plan &amp; Monitor Route
+                    </h6>
+                    <form id="routeAnalysisForm" novalidate>
+                        <div class="mb-2">
+                            <label for="startLocation" class="form-label small fw-semibold mb-1">
+                                <i class="bi bi-geo-alt-fill text-primary me-1"></i>Starting Location
+                            </label>
+                            <input type="text" class="form-control np-input" id="startLocation"
+                                   value="{{ initial_source }}"
+                                   placeholder="e.g., Bengaluru, Karnataka" required>
+                        </div>
+
+                        <div class="mb-2">
+                            <label for="endLocation" class="form-label small fw-semibold mb-1">
+                                <i class="bi bi-flag-fill text-danger me-1"></i>Destination
+                            </label>
+                            <input type="text" class="form-control np-input" id="endLocation"
+                                   value="{{ initial_destination }}"
+                                   placeholder="e.g., Mysuru, Karnataka" required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="departureTime" class="form-label small fw-semibold mb-1">
+                                <i class="bi bi-clock text-secondary me-1"></i>Departure Time <span class="text-muted fw-normal">(Optional)</span>
+                            </label>
+                            <input type="time" class="form-control np-input" id="departureTime">
+                        </div>
+
+                        <button type="submit" id="analyzeRouteBtn" class="btn btn-primary w-100 fw-semibold np-cta-btn">
+                            <span id="analyzeBtnSpinner" class="spinner-border spinner-border-sm me-2 d-none" role="status" aria-hidden="true"></span>
+                            <i id="analyzeBtnIcon" class="bi bi-compass me-1"></i>Analyze Route &amp; Traffic
+                        </button>
+                    </form>
+
+                    <div id="analysisErrorAlert" class="alert alert-danger mt-3 mb-0 small d-none" role="alert"></div>
+
+                    <!-- Deep-Link Workflow Actions -->
+                    <div id="workflowLinksBox" class="d-flex flex-wrap gap-2 mt-3 d-none">
+                        <a id="openInPredictionsLink" href="#" class="btn btn-sm btn-outline-primary flex-grow-1">
+                            <i class="bi bi-graph-up-arrow me-1"></i>Predictions &amp; Risk
+                        </a>
+                        <a id="openInCorridorLink" href="#" class="btn btn-sm btn-outline-info flex-grow-1">
+                            <i class="bi bi-layers me-1"></i>Corridor Forecast
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Traffic Summary Panel -->
+                <div id="trafficSummaryPanel" class="card border-0 shadow-sm p-3 mb-3 d-none">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <h6 class="fw-bold font-heading mb-0">
+                            <i class="bi bi-speedometer2 text-primary me-1"></i>Live Traffic Summary
+                        </h6>
+                        <span id="summaryConditionBadge" class="badge">--</span>
+                    </div>
+                    <div id="trafficSummaryContent" class="small"></div>
+                </div>
+
+                <!-- Traffic Incidents Panel -->
+                <div id="trafficIncidentsPanel" class="card border-0 shadow-sm p-3 mb-3 d-none">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <h6 class="fw-bold font-heading mb-0">
+                            <i class="bi bi-exclamation-octagon text-danger me-1"></i>Traffic Incidents
+                        </h6>
+                        <span id="incidentCountBadge" class="badge bg-danger-subtle text-danger-emphasis">0</span>
+                    </div>
+                    <div id="trafficIncidentsList" class="small"></div>
+                </div>
+
+                <!-- Route Comparison Cards -->
+                <div id="routeComparisonSection" class="card border-0 shadow-sm p-3 mb-3 d-none">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <h6 class="fw-bold font-heading mb-0">
+                            <i class="bi bi-signpost-split text-primary me-1"></i>Route Comparison
+                        </h6>
+                        <span id="routeCountBadge" class="badge bg-primary-subtle text-primary-emphasis"></span>
+                    </div>
+                    <p id="routeEstimateNote" class="text-muted small mb-2"></p>
+                    <div id="routeCardsContainer" class="d-flex flex-column gap-2"></div>
+                </div>
+
+                <!-- Selected Route Details & Instructions -->
+                <div id="selectedRouteSection" class="card border-0 shadow-sm p-3 d-none">
+                    <h6 class="fw-bold font-heading mb-2">
+                        <i class="bi bi-list-check text-primary me-1"></i>Selected Route Details
+                    </h6>
+                    <div id="selectedRouteSummary" class="small mb-3"></div>
+
+                    <div class="accordion" id="instructionsAccordion">
+                        <div class="accordion-item border rounded">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button collapsed py-2 px-3 small fw-semibold" type="button"
+                                        data-bs-toggle="collapse" data-bs-target="#collapseInstructions"
+                                        aria-expanded="false" aria-controls="collapseInstructions">
+                                    Turn-by-Turn Route Instructions
+                                </button>
+                            </h2>
+                            <div id="collapseInstructions" class="accordion-collapse collapse"
+                                 data-bs-parent="#instructionsAccordion">
+                                <div class="accordion-body p-2">
+                                    <ol id="routeInstructionsList" class="list-group list-group-numbered list-group-flush small mb-0 np-steps-list"></ol>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- RIGHT PANEL: Large Interactive Map & Traffic Legend -->
+            <div class="col-lg-8 order-1 order-lg-2">
+                <div class="card border-0 shadow-sm p-2 mb-3">
+                    <div id="mapTileError" class="alert alert-warning small mb-2 d-none" role="alert">
+                        <i class="bi bi-wifi-off me-1"></i>
+                        OpenStreetMap map tiles failed to load. Check your internet connection.
+                    </div>
+                    <div id="trafficMap" class="np-leaflet-map rounded-3"></div>
+
+                    <!-- Map & Traffic Legend -->
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 px-2 pt-2 small text-muted">
+                        <div class="d-flex flex-wrap align-items-center gap-3">
+                            <span><span class="np-legend-line" style="background-color: #16a34a;"></span> Free Flow (0–20%)</span>
+                            <span><span class="np-legend-line" style="background-color: #eab308;"></span> Light (21–40%)</span>
+                            <span><span class="np-legend-line" style="background-color: #f97316;"></span> Moderate (41–60%)</span>
+                            <span><span class="np-legend-line" style="background-color: #ea580c;"></span> Heavy (61–80%)</span>
+                            <span><span class="np-legend-line" style="background-color: #dc2626;"></span> Severe (81–100%)</span>
+                            <span><span class="np-legend-line" style="background-color: #64748b;"></span> Unavailable</span>
+                        </div>
+                        <span class="text-muted">Click routes or traffic sections for details</span>
+                    </div>
+                </div>
+
+                <!-- BOTTOM PANEL: Section Analysis & Route Traffic Comparison Table -->
+                <div id="bottomAnalysisPanel" class="card border-0 shadow-sm p-3 d-none">
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                        <h6 class="fw-bold font-heading mb-0">
+                            <i class="bi bi-table text-primary me-1"></i>Sampled Road Section Analysis
+                        </h6>
+                        <span class="text-muted small">
+                            Thresholds are NavPredict project-defined categories based on sampled TomTom Flow points.
+                        </span>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-sm table-hover align-middle small mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Section</th>
+                                    <th>Coordinates</th>
+                                    <th>Current Speed</th>
+                                    <th>Free-Flow Speed</th>
+                                    <th>Congestion %</th>
+                                    <th>Condition</th>
+                                    <th>Delay</th>
+                                </tr>
+                            </thead>
+                            <tbody id="sectionAnalysisTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<!-- Leaflet JS -->
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+        integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script src="{{ url_for('static', filename='js/traffic.js') }}"></script>
+{% endblock %}

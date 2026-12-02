@@ -1,0 +1,252 @@
+{% extends "base.html" %}
+
+{% block title %}Time-Shifted Corridor Analysis — NavPredict{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+      integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+{% endblock %}
+
+{% block content %}
+<!-- TOP BAR: Corridor Header & Layer Controls -->
+<section class="np-page-header text-light py-3">
+    <div class="container-fluid px-lg-4 d-flex flex-wrap align-items-center justify-content-between gap-3">
+        <div>
+            <span class="badge np-phase-badge mb-1">Phase 5: Time-Shifted Corridor Checking</span>
+            <h1 class="h4 fw-bold font-heading mb-0">
+                <i class="bi bi-layers text-info me-2"></i>Time-Shifted Corridor Analysis &amp; Forecasting
+            </h1>
+            <p class="small text-light-emphasis mb-0">
+                Estimates section-by-section arrival times and predicted traffic conditions along your journey.
+            </p>
+        </div>
+        <div class="d-flex flex-wrap align-items-center gap-3 small">
+            <div class="form-check form-switch mb-0">
+                <input class="form-check-input" type="checkbox" id="layerLiveTraffic" checked>
+                <label class="form-check-label" for="layerLiveTraffic">Live Traffic</label>
+            </div>
+            <div class="form-check form-switch mb-0">
+                <input class="form-check-input" type="checkbox" id="layerPredictedTraffic" checked>
+                <label class="form-check-label" for="layerPredictedTraffic">Predicted Traffic</label>
+            </div>
+            <div class="form-check form-switch mb-0">
+                <input class="form-check-input" type="checkbox" id="layerCorridorSections" checked>
+                <label class="form-check-label" for="layerCorridorSections">Corridor Sections</label>
+            </div>
+            <div class="form-check form-switch mb-0">
+                <input class="form-check-input" type="checkbox" id="layerHotspots" checked>
+                <label class="form-check-label" for="layerHotspots">Hotspots</label>
+            </div>
+            <div class="form-check form-switch mb-0">
+                <input class="form-check-input" type="checkbox" id="layerIncidents" checked>
+                <label class="form-check-label" for="layerIncidents">Incidents</label>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="py-3 py-lg-4">
+    <div class="container-fluid px-lg-4">
+        <!-- Search & Departure Bar -->
+        <div class="card border-0 shadow-sm p-3 mb-4">
+            <form id="corridorForm" class="row g-3 align-items-end" novalidate>
+                <div class="col-md-4">
+                    <label for="corrSource" class="form-label small fw-semibold mb-1">
+                        <i class="bi bi-geo-alt-fill text-primary me-1"></i>Starting Location
+                    </label>
+                    <input type="text" class="form-control np-input" id="corrSource"
+                           value="{{ initial_source }}"
+                           placeholder="e.g., MG Road, Bengaluru" required>
+                </div>
+                <div class="col-md-4">
+                    <label for="corrDestination" class="form-label small fw-semibold mb-1">
+                        <i class="bi bi-flag-fill text-danger me-1"></i>Destination
+                    </label>
+                    <input type="text" class="form-control np-input" id="corrDestination"
+                           value="{{ initial_destination }}"
+                           placeholder="e.g., Electronic City, Bengaluru" required>
+                </div>
+                <div class="col-md-2">
+                    <label for="corrDeparture" class="form-label small fw-semibold mb-1">
+                        <i class="bi bi-clock text-secondary me-1"></i>Departure Time
+                    </label>
+                    <input type="time" class="form-control np-input" id="corrDeparture">
+                </div>
+                <div class="col-md-2 d-grid">
+                    <button type="submit" id="analyzeCorridorBtn" class="btn btn-primary fw-semibold np-cta-btn">
+                        <span id="corrSpinner" class="spinner-border spinner-border-sm me-1 d-none" role="status" aria-hidden="true"></span>
+                        Analyze Corridor
+                    </button>
+                </div>
+            </form>
+            <div id="corridorErrorAlert" class="alert alert-danger mt-3 mb-0 small d-none" role="alert"></div>
+            <div id="corridorWarningAlert" class="alert alert-warning mt-3 mb-0 small d-none" role="alert"></div>
+        </div>
+
+        <!-- MAIN SPLIT: LEFT PANEL + RIGHT MAP -->
+        <div class="row g-4 mb-4">
+            <!-- LEFT PANEL -->
+            <div class="col-lg-4 order-2 order-lg-1">
+                <!-- Route Summary -->
+                <div id="corrSummaryCard" class="card border-0 shadow-sm p-3 mb-3 d-none">
+                    <h6 class="fw-bold font-heading mb-2">
+                        <i class="bi bi-signpost-2 text-primary me-1"></i>Corridor Summary
+                    </h6>
+                    <div id="corrSummaryBody" class="small"></div>
+                </div>
+
+                <!-- Corridor Health Score -->
+                <div id="corrHealthCard" class="card border-0 shadow-sm p-3 mb-3 d-none">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <h6 class="fw-bold font-heading mb-0">
+                            <i class="bi bi-heart-pulse text-success me-1"></i>Corridor Health Score
+                        </h6>
+                        <span id="corrHealthBadge" class="badge">--</span>
+                    </div>
+                    <div id="corrHealthBody" class="small"></div>
+                </div>
+
+                <!-- Traffic Risk Score -->
+                <div id="corrRiskCard" class="card border-0 shadow-sm p-3 mb-3 d-none">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <h6 class="fw-bold font-heading mb-0">
+                            <i class="bi bi-shield-exclamation text-warning me-1"></i>Traffic Risk Score
+                        </h6>
+                        <span id="corrRiskBadge" class="badge">--</span>
+                    </div>
+                    <div id="corrRiskBody" class="small"></div>
+                </div>
+
+                <!-- Congestion Hotspots -->
+                <div id="corrHotspotsCard" class="card border-0 shadow-sm p-3 d-none">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <h6 class="fw-bold font-heading mb-0">
+                            <i class="bi bi-fire text-danger me-1"></i>Predicted Hotspots
+                        </h6>
+                        <span id="corrHotspotCount" class="badge bg-danger-subtle text-danger-emphasis">0</span>
+                    </div>
+                    <div id="corrHotspotsBody" class="small"></div>
+                </div>
+            </div>
+
+            <!-- RIGHT PANEL: Interactive Map -->
+            <div class="col-lg-8 order-1 order-lg-2">
+                <div class="card border-0 shadow-sm p-2">
+                    <div id="corridorMap" class="np-leaflet-map rounded-3"></div>
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 px-2 pt-2 small text-muted">
+                        <div class="d-flex flex-wrap align-items-center gap-3">
+                            <span><span class="np-legend-line" style="background-color: #16a34a;"></span> Free Flow</span>
+                            <span><span class="np-legend-line" style="background-color: #eab308;"></span> Light</span>
+                            <span><span class="np-legend-line" style="background-color: #f97316;"></span> Moderate</span>
+                            <span><span class="np-legend-line" style="background-color: #ea580c;"></span> Heavy</span>
+                            <span><span class="np-legend-line" style="background-color: #dc2626;"></span> Severe</span>
+                        </div>
+                        <span>Click any section marker or polyline for arrival &amp; forecast details</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- BOTTOM PANELS -->
+        <div id="corridorBottomPanels" class="d-none">
+            <!-- Corridor Health Timeline -->
+            <div class="card border-0 shadow-sm p-3 p-md-4 mb-4">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                    <h5 class="fw-bold font-heading mb-0">
+                        <i class="bi bi-clock-history text-primary me-1"></i>Corridor Health Timeline
+                    </h5>
+                    <span class="badge bg-primary-subtle text-primary-emphasis">TIME-SHIFTED SECTION FORECAST</span>
+                </div>
+                <div id="corrTimelineContainer" class="row g-3"></div>
+            </div>
+
+            <!-- Charts: Congestion Timeline & Speed Trend -->
+            <div class="row g-4 mb-4">
+                <div class="col-lg-6">
+                    <div class="card border-0 shadow-sm p-3 h-100">
+                        <h6 class="fw-bold font-heading mb-2">Corridor Congestion Timeline (Predicted %)</h6>
+                        <canvas id="corrCongestionChart" height="170"></canvas>
+                    </div>
+                </div>
+                <div class="col-lg-6">
+                    <div class="card border-0 shadow-sm p-3 h-100">
+                        <h6 class="fw-bold font-heading mb-2">Traffic Speed Trend (Live Observed vs Predicted)</h6>
+                        <canvas id="corrSpeedChart" height="170"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Departure Time Comparison -->
+            <div class="card border-0 shadow-sm p-3 p-md-4 mb-4">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                    <h5 class="fw-bold font-heading mb-0">
+                        <i class="bi bi-calendar2-week text-primary me-1"></i>Departure Time Comparison
+                    </h5>
+                    <span id="recommendedDepartureBadge" class="badge bg-success-subtle text-success-emphasis"></span>
+                </div>
+                <p id="departureNote" class="text-muted small mb-3"></p>
+                <div class="row g-4 align-items-center">
+                    <div class="col-lg-7">
+                        <div class="table-responsive">
+                            <table class="table table-sm table-hover align-middle small mb-0">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Option</th>
+                                        <th>Departure</th>
+                                        <th>Est. Duration</th>
+                                        <th>Corridor Health</th>
+                                        <th>Traffic Risk</th>
+                                        <th>Hotspots</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="departureTableBody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div class="col-lg-5">
+                        <canvas id="departureDurationChart" height="160"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Alternative Route Corridor Comparison -->
+            <div class="card border-0 shadow-sm p-3 p-md-4">
+                <h5 class="fw-bold font-heading mb-3">
+                    <i class="bi bi-signpost-split text-primary me-1"></i>Alternative Route Corridor Comparison
+                </h5>
+                <div id="altCorridorRecsRow" class="row g-2 mb-3"></div>
+                <div class="row g-4 align-items-center">
+                    <div class="col-lg-7">
+                        <div class="table-responsive">
+                            <table class="table table-sm table-hover align-middle small mb-0">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Route</th>
+                                        <th>Distance</th>
+                                        <th>Est. Duration</th>
+                                        <th>Avg Pred. Congestion</th>
+                                        <th>Hotspots</th>
+                                        <th>Corridor Health</th>
+                                        <th>Traffic Risk</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="altCorridorTableBody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div class="col-lg-5">
+                        <canvas id="altCorridorHealthChart" height="160"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+        integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<script src="{{ url_for('static', filename='js/corridor.js') }}"></script>
+{% endblock %}

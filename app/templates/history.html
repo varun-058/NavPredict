@@ -1,0 +1,169 @@
+{% extends "base.html" %}
+
+{% block title %}Traffic History &amp; Analytics — NavPredict{% endblock %}
+
+{% block content %}
+<section class="np-page-header text-light py-4">
+    <div class="container">
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+            <div>
+                <span class="badge np-phase-badge mb-2">Historical Traffic Analytics</span>
+                <h1 class="h3 fw-bold font-heading mb-1">
+                    <i class="bi bi-clock-history text-info me-2"></i>Traffic History &amp; Stored Observations
+                </h1>
+                <p class="small text-light-emphasis mb-0">
+                    Real traffic observations, speed comparisons, hourly congestion patterns, and previously analyzed routes from SQLite.
+                </p>
+            </div>
+            <span id="historyDataPeriodBadge" class="badge bg-secondary px-3 py-2">
+                Data Period: Loading...
+            </span>
+        </div>
+    </div>
+</section>
+
+<section class="py-4">
+    <div class="container">
+        <div id="historyErrorAlert" class="alert alert-danger small d-none" role="alert"></div>
+        <div id="historyEmptyAlert" class="alert alert-info small d-none" role="alert">
+            <i class="bi bi-info-circle me-1"></i>
+            No historical traffic observations are stored in SQLite yet. Analyze routes in
+            <a href="{{ url_for('traffic.traffic_analysis') }}" class="alert-link">Traffic Analysis</a>
+            with a configured TomTom API key to begin collecting real observations.
+        </div>
+
+        <!-- Summary KPI Row -->
+        <div id="historySummaryRow" class="row g-3 mb-4"></div>
+
+        <!-- Charts Row 1: Speed Trend & Hourly Congestion -->
+        <div id="historyChartsSection" class="d-none">
+            <div class="row g-4 mb-4">
+                <div class="col-lg-6">
+                    <div class="card border-0 shadow-sm p-3 h-100">
+                        <h6 class="fw-bold font-heading mb-2">Current Speed vs Free-Flow Speed (km/h)</h6>
+                        <canvas id="historySpeedChart" height="170"></canvas>
+                    </div>
+                </div>
+                <div class="col-lg-6">
+                    <div class="card border-0 shadow-sm p-3 h-100">
+                        <h6 class="fw-bold font-heading mb-2">Average Congestion by Hour of Day (%)</h6>
+                        <canvas id="historyHourlyChart" height="170"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Charts Row 2: Day of Week & Frequently Congested Sections -->
+            <div class="row g-4 mb-4">
+                <div class="col-lg-5">
+                    <div class="card border-0 shadow-sm p-3 h-100">
+                        <h6 class="fw-bold font-heading mb-2">Congestion by Day of Week (%)</h6>
+                        <canvas id="historyDowChart" height="170"></canvas>
+                    </div>
+                </div>
+                <div class="col-lg-7">
+                    <div class="card border-0 shadow-sm p-3 h-100">
+                        <h6 class="fw-bold font-heading mb-2">Frequently Congested Road Sections</h6>
+                        <div class="table-responsive">
+                            <table class="table table-sm table-hover align-middle small mb-0">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Road / Location</th>
+                                        <th>Avg Congestion</th>
+                                        <th>Observations</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="congestedRoadsBody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Route History & Corridor Analyses -->
+        <div class="row g-4 mb-4">
+            <div class="col-lg-6">
+                <div class="card border-0 shadow-sm p-3 h-100">
+                    <h6 class="fw-bold font-heading mb-2">
+                        <i class="bi bi-signpost-2 text-primary me-1"></i>Previously Searched Routes
+                    </h6>
+                    <div class="table-responsive">
+                        <table class="table table-sm table-hover align-middle small mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Source &rarr; Destination</th>
+                                    <th>Distance</th>
+                                    <th>Duration</th>
+                                    <th>Searched At</th>
+                                </tr>
+                            </thead>
+                            <tbody id="routeHistoryBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-6">
+                <div class="card border-0 shadow-sm p-3 h-100">
+                    <h6 class="fw-bold font-heading mb-2">
+                        <i class="bi bi-layers text-primary me-1"></i>Saved Corridor Analyses
+                    </h6>
+                    <div class="table-responsive">
+                        <table class="table table-sm table-hover align-middle small mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Route</th>
+                                    <th>Departure</th>
+                                    <th>Health</th>
+                                    <th>Risk</th>
+                                    <th>Analyzed At</th>
+                                </tr>
+                            </thead>
+                            <tbody id="corridorHistoryBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Incident Summary & Model Training History -->
+        <div class="row g-4">
+            <div class="col-lg-6">
+                <div class="card border-0 shadow-sm p-3 h-100">
+                    <h6 class="fw-bold font-heading mb-2">
+                        <i class="bi bi-exclamation-octagon text-danger me-1"></i>Historical Traffic Incidents
+                    </h6>
+                    <div id="incidentHistoryBody" class="small"></div>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="card border-0 shadow-sm p-3 h-100">
+                    <h6 class="fw-bold font-heading mb-2">
+                        <i class="bi bi-cpu text-primary me-1"></i>ML Model Training History
+                    </h6>
+                    <div class="table-responsive">
+                        <table class="table table-sm table-hover align-middle small mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Model</th>
+                                    <th>Samples</th>
+                                    <th>MAE</th>
+                                    <th>RMSE</th>
+                                    <th>R&sup2;</th>
+                                    <th>Trained At</th>
+                                </tr>
+                            </thead>
+                            <tbody id="trainingHistoryBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<script src="{{ url_for('static', filename='js/history.js') }}"></script>
+{% endblock %}

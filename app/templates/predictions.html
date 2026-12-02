@@ -1,0 +1,146 @@
+{% extends "base.html" %}
+
+{% block title %}Traffic Predictions &amp; Risk Score — NavPredict{% endblock %}
+
+{% block content %}
+<!-- Header -->
+<section class="np-page-header text-light py-4">
+    <div class="container">
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+            <div>
+                <span class="badge np-phase-badge mb-2">Phase 4: Predictive Traffic Intelligence</span>
+                <h1 class="h3 fw-bold font-heading mb-1">
+                    <i class="bi bi-graph-up-arrow text-info me-2"></i>Traffic Predictions &amp; Risk Scoring
+                </h1>
+                <p class="small text-light-emphasis mb-0">
+                    Forecast upcoming congestion (+15 to +60 min), evaluate Traffic Risk Scores (0–100), and inspect Random Forest model metrics.
+                </p>
+            </div>
+            <div class="d-flex flex-wrap gap-2">
+                <span class="badge bg-success-subtle text-success-emphasis">LIVE OBSERVATION</span>
+                <span class="badge bg-primary-subtle text-primary-emphasis">MACHINE LEARNING PREDICTION</span>
+                <span class="badge bg-secondary-subtle text-secondary-emphasis">HISTORICAL DATA</span>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="py-4">
+    <div class="container">
+        <!-- Route Prediction Search Form -->
+        <div class="card border-0 shadow-sm p-3 p-md-4 mb-4">
+            <form id="predictionForm" class="row g-3 align-items-end" novalidate>
+                <div class="col-md-5">
+                    <label for="predSource" class="form-label small fw-semibold mb-1">
+                        <i class="bi bi-geo-alt-fill text-primary me-1"></i>Starting Location
+                    </label>
+                    <input type="text" class="form-control np-input" id="predSource"
+                           value="{{ initial_source }}" placeholder="e.g., MG Road, Bengaluru" required>
+                </div>
+                <div class="col-md-5">
+                    <label for="predDestination" class="form-label small fw-semibold mb-1">
+                        <i class="bi bi-flag-fill text-danger me-1"></i>Destination
+                    </label>
+                    <input type="text" class="form-control np-input" id="predDestination"
+                           value="{{ initial_destination }}" placeholder="e.g., Indiranagar, Bengaluru" required>
+                </div>
+                <div class="col-md-2 d-grid">
+                    <button type="submit" id="predictBtn" class="btn btn-primary fw-semibold np-cta-btn">
+                        <span id="predictSpinner" class="spinner-border spinner-border-sm me-1 d-none" role="status" aria-hidden="true"></span>
+                        Predict
+                    </button>
+                </div>
+            </form>
+            <div id="predictionErrorAlert" class="alert alert-danger mt-3 mb-0 small d-none" role="alert"></div>
+        </div>
+
+        <!-- Prediction Results Container (Hidden until analyzed) -->
+        <div id="predictionResultsContainer" class="d-none">
+            <!-- A. Traffic Prediction Overview -->
+            <div class="mb-4">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                    <h5 class="fw-bold font-heading mb-0">Traffic Prediction Overview (+30 min Horizon)</h5>
+                    <span id="predictionMethodBadge" class="badge bg-primary-subtle text-primary-emphasis"></span>
+                </div>
+                <div id="overviewCardsRow" class="row g-3"></div>
+            </div>
+
+            <!-- B. Prediction Timeline + C. Traffic Risk Analysis -->
+            <div class="row g-4 mb-4">
+                <div class="col-lg-7">
+                    <div class="card border-0 shadow-sm p-3 h-100">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <h6 class="fw-bold font-heading mb-0">
+                                <i class="bi bi-clock-history text-primary me-1"></i>Prediction Timeline (+15 to +60 min)
+                            </h6>
+                            <span class="badge bg-primary-subtle text-primary-emphasis">MACHINE LEARNING PREDICTION</span>
+                        </div>
+                        <canvas id="predictionTrendChart" height="170"></canvas>
+                        <div id="timelineCardsRow" class="row g-2 mt-3"></div>
+                    </div>
+                </div>
+
+                <div class="col-lg-5">
+                    <div class="card border-0 shadow-sm p-3 h-100">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <h6 class="fw-bold font-heading mb-0">
+                                <i class="bi bi-shield-exclamation text-warning me-1"></i>Traffic Risk Analysis
+                            </h6>
+                            <span id="riskCategoryBadge" class="badge">--</span>
+                        </div>
+                        <div id="riskAnalysisBody" class="small"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- E. Route Comparison -->
+            <div class="card border-0 shadow-sm p-3 mb-4">
+                <h6 class="fw-bold font-heading mb-2">
+                    <i class="bi bi-signpost-split text-primary me-1"></i>Predictive Route Comparison
+                </h6>
+                <div id="predRecommendationsRow" class="row g-2 mb-3"></div>
+                <div class="table-responsive">
+                    <table class="table table-sm table-hover align-middle small mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Route</th>
+                                <th>Distance</th>
+                                <th>OSRM Baseline</th>
+                                <th>Current (LIVE)</th>
+                                <th>Predicted (+30m ML)</th>
+                                <th>Pred. Duration</th>
+                                <th>Risk Score</th>
+                            </tr>
+                        </thead>
+                        <tbody id="predRouteComparisonBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- D. Model Performance & Controlled Training -->
+        <div class="card border-0 shadow-sm p-3 p-md-4">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                <div>
+                    <h5 class="fw-bold font-heading mb-0">
+                        <i class="bi bi-cpu text-primary me-1"></i>Machine Learning Model Performance
+                    </h5>
+                    <span class="text-muted small">Trained chronologically on locally stored SQLite TrafficObservation records</span>
+                </div>
+                <button type="button" id="trainModelBtn" class="btn btn-outline-primary btn-sm fw-semibold">
+                    <span id="trainSpinner" class="spinner-border spinner-border-sm me-1 d-none" role="status" aria-hidden="true"></span>
+                    <i class="bi bi-arrow-repeat me-1"></i>Train / Retrain Model
+                </button>
+            </div>
+
+            <div id="trainFeedbackAlert" class="alert alert-info small d-none mb-3" role="alert"></div>
+            <div id="modelPerformanceBody" class="row g-3 small"></div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<script src="{{ url_for('static', filename='js/predictions.js') }}"></script>
+{% endblock %}
